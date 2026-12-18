@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Portfolio Cá Nhân</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        html {
+            background: #0a0a0c;
+        }
+        .mesh-bg {
+            position: relative;
+            isolation: isolate;
+            background: transparent;
+        }
+        .site-background {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            transform-origin: center;
+            animation: kenBurns 28s ease-in-out infinite alternate;
+            will-change: transform;
+            pointer-events: none;
+        }
+        .background-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: linear-gradient(
+                90deg,
+                rgba(7, 7, 9, 0.88) 0%,
+                rgba(10, 10, 12, 0.72) 50%,
+                rgba(7, 7, 9, 0.88) 100%
+            );
+        }
+        .ambient-glow {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: radial-gradient(ellipse at 50% 100%, rgba(217, 4, 41, 0.24), transparent 58%);
+            animation: emberGlow 9s ease-in-out infinite alternate;
+        }
+        #embers-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        @keyframes kenBurns {
+            from { transform: scale(1) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0); }
+            to { transform: scale(1.08) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0); }
+        }
+        @keyframes emberGlow {
+            from { opacity: 0.5; }
+            to { opacity: 1; }
+        }
+
+        /* Họa tiết chấm bi trang trí trên thẻ */
+        .card-dots {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.45) 1.2px, transparent 1.2px);
+            background-size: 14px 14px;
+        }
+
+        /* Thẻ kính tối giữ độ tương phản trên nền ảnh */
+        .bento-card {
+            background: rgba(18, 19, 24, 0.78) !important;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(244, 196, 48, 0.16);
+            box-shadow:
+                0 1px 0 rgba(255, 255, 255, 0.06) inset,
+                0 12px 32px -14px rgba(0, 0, 0, 0.45);
+        }
+        .dark .bento-card {
+            background: rgba(18, 19, 24, 0.78) !important;
+            border-color: rgba(244, 196, 48, 0.16);
+        }
+        .objective-primary {
+            background: rgba(91, 13, 22, 0.86) !important;
+            border-color: rgba(217, 4, 41, 0.48) !important;
+        }
+        #nav-tabs-container {
+            background: rgba(12, 13, 16, 0.9) !important;
+            border-color: rgba(244, 196, 48, 0.3) !important;
+        }
+        #sliding-pill {
+            background: rgba(13, 13, 16, 0.95) !important;
+            border-color: rgba(217, 4, 41, 0.85) !important;
+            box-shadow: 0 0 12px rgba(217, 4, 41, 0.28);
+        }
+        .nav-tab {
+            color: #cbd5e1 !important;
+        }
+        .nav-active-dot {
+            display: none;
+            width: 0.375rem;
+            height: 0.375rem;
+            border-radius: 9999px;
+            background: #f4c430;
+            box-shadow: 0 0 8px rgba(244, 196, 48, 0.65);
+        }
+        .nav-tab.is-active .nav-active-dot {
+            display: inline-block;
+        }
+        #nav-tabs-container .nav-tab:hover,
+        #nav-tabs-container .nav-tab.is-active {
+            color: #f4c430 !important;
+            text-shadow: 0 0 10px rgba(244, 196, 48, 0.24);
+        }
+        #page-counter {
+            color: #f4c430 !important;
+            border-color: rgba(244, 196, 48, 0.28) !important;
+        }
+        #tab-intro .section-step-label,
+        #tab-projects .section-step-label,
+        #tab-summary .section-step-label {
+            color: #f4c430 !important;
+        }
+        #tab-projects > .bento-card:first-child {
+            border-left: 3px solid #d90429;
+        }
+        #tab-summary > .hero-banner {
+            border-bottom-color: rgba(244, 196, 48, 0.55);
+        }
+
+        .bento-card .text-slate-900,
+        .bento-card .text-slate-800,
+        .bento-card .text-slate-700 {
+            color: #f1f5f9 !important;
+        }
+        .bento-card .text-slate-600,
+        .bento-card .text-slate-500 {
+            color: #cbd5e1 !important;
+        }
+        .bento-card .bg-slate-100,
+        .bento-card .bg-slate-50,
+        .bento-card .bg-white {
+            background-color: rgba(255, 255, 255, 0.07) !important;
+        }
+        .bento-card .text-blue-600,
+        .bento-card .text-indigo-600 {
+            color: #f4c430 !important;
+        }
+        .bg-blue-600 {
+            background-color: #d90429 !important;
+        }
+        .hover\:bg-blue-700:hover {
+            background-color: #b90323 !important;
+        }
+        #page-progress-bar {
+            background: linear-gradient(90deg, #d90429, #f4c430) !important;
+        }
+
+        .hero-banner {
+            background: linear-gradient(135deg, rgba(18, 19, 24, 0.92), rgba(38, 20, 23, 0.88) 55%, rgba(77, 24, 22, 0.82));
+            border: 1px solid rgba(244, 196, 48, 0.18);
+            box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.65);
+        }
+        .dark .hero-banner {
+            background: linear-gradient(135deg, rgba(18, 19, 24, 0.92), rgba(38, 20, 23, 0.88) 55%, rgba(77, 24, 22, 0.82));
+        }
+        .hero-banner.intro-hero {
+            background: rgba(15, 15, 20, 0.78);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        /* Hiệu ứng Spotlight bám theo chuột */
+        .spotlight-card {
+            position: relative;
+            overflow: hidden;
+        }
+        .spotlight-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(
+                420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(59, 130, 246, 0.12),
+                transparent 42%
+            );
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .spotlight-card:hover::before {
+            opacity: 1;
+        }
+        .spotlight-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Hiệu ứng chuyển trang trượt ngang mượt mà */
+        .tab-panel {
+            display: none;
+        }
+        .tab-panel.active {
+            display: block;
+            animation: slideInRight 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .tab-panel.active.slide-from-left {
+            animation: slideInLeft 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(28px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-28px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Hiệu ứng lướt đến đâu hiện đến đó (Scroll Reveal) */
+        .reveal-item {
+            opacity: 0;
+            transform: translateY(22px) scale(0.985);
+            transition:
+                opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+        .reveal-item.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .site-background,
+            .ambient-glow {
+                animation: none;
+            }
+            .site-background {
+                transform: scale(1.04);
+            }
+            #embers-canvas {
+                display: none;
+            }
+            .tab-panel.active,
+            .reveal-item,
+            .reveal-item.is-visible {
+                animation: none;
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+        }
+    </style>
+</head>
+<body class="mesh-bg min-h-screen text-slate-900 dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white flex flex-col">
+
+    <img class="site-background" src="images/bg-dienbien.jpg" alt="" aria-hidden="true">
+    <div class="background-overlay" aria-hidden="true"></div>
+    <div class="ambient-glow" aria-hidden="true"></div>
+    <canvas id="embers-canvas" aria-hidden="true"></canvas>
+
+    <!-- Thanh tiến độ chuyển trang trên đỉnh -->
+    <div class="fixed top-0 left-0 right-0 h-1 bg-transparent z-50 pointer-events-none">
+        <div id="page-progress-bar" class="h-full bg-gradient-to-r from-blue-600 via-indigo-500 to-sky-400 transition-all duration-500 ease-out" style="width: 33.33%;"></div>
+    </div>
+
+    <!-- ==================== THANH ĐIỀU HƯỚNG DÍNH TRÊN ĐẦU (STICKY TOP NAVBAR) ==================== -->
+    <header class="sticky top-0 z-40 px-4 sm:px-6 pt-3 pb-2">
+        <nav class="max-w-7xl mx-auto bento-card rounded-2xl px-4 sm:px-5 min-h-16 h-auto py-2 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo / Tên bên trái -->
+            <button data-goto="intro" class="flex items-center gap-2 sm:gap-3 text-left group shrink-0 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-extrabold text-sm flex items-center justify-center shadow-md shadow-blue-600/25 group-hover:scale-105 transition-transform">
+                    DP
+                </div>
+                <div class="flex min-w-0 items-center gap-2 sm:gap-3 leading-tight">
+                    <span class="w-px h-9 bg-red-400/70"></span>
+                    <span class="flex min-w-0 max-w-[10rem] flex-col gap-1 sm:max-w-[14rem] lg:max-w-[24rem]">
+                        <span class="text-[7px] sm:text-[8px] font-bold uppercase tracking-[0.06em] text-red-200/90">NHẬP MÔN CÔNG NGHỆ SỐ VÀ ỨNG DỤNG TRÍ TUỆ NHÂN TẠO</span>
+                        <span class="text-[10px] sm:text-xs lg:text-sm font-extrabold uppercase tracking-wide text-white">DIGITAL PORTFOLIO</span>
+                    </span>
+                </div>
+            </button>
+
+            <!-- 3 Mục điều hướng chính bên phải -->
+            <div class="relative ml-auto flex items-center p-1 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60" id="nav-tabs-container">
+                <div id="sliding-pill" class="absolute top-1 bottom-1 left-1 rounded-lg bg-white dark:bg-slate-900 shadow-sm border border-slate-200/70 dark:border-slate-700 transition-all duration-300 ease-out"></div>
+                <button data-tab="intro" class="nav-tab is-active relative z-10 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-900 dark:text-white transition-colors inline-flex items-center gap-1.5">
+                    <span class="nav-active-dot" aria-hidden="true"></span>
+                    Giới thiệu
+                </button>
+                <button data-tab="projects" class="nav-tab relative z-10 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
+                    Dự án
+                </button>
+                <button data-tab="summary" class="nav-tab relative z-10 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
+                    Tổng kết
+                </button>
+            </div>
+
+            <!-- Bộ đếm trang + Nút Sáng/Tối bên phải -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="edit-mode-btn" title="Bật/tắt chế độ chỉnh sửa trực tiếp" class="hidden px-3 h-9 rounded-xl bg-blue-600/10 hover:bg-blue-600/20 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline" id="edit-mode-label">Chỉnh sửa</span>
+                </button>
+                <span id="page-counter" class="hidden md:inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-mono font-bold text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/60">
+                    01 / 03
+                </span>
+                <button id="theme-toggle" aria-label="Chuyển đổi giao diện Sáng/Tối" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/70 dark:border-slate-700/60 flex items-center justify-center text-slate-700 dark:text-slate-200 transition-colors">
+                    <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                </button>
+            </div>
+        </nav>
+        <!-- Thanh hướng dẫn nổi khi đang bật chế độ chỉnh sửa -->
+        <div id="edit-toolbar" class="hidden max-w-7xl mx-auto mt-2 px-4 py-2.5 rounded-2xl bg-amber-500/15 border border-amber-500/40 backdrop-blur-md flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900 dark:text-amber-200">
+            <div class="flex items-center gap-2 font-medium">
+                <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+                <span>Đang bật <b>Chế độ chỉnh sửa</b>: Bấm trực tiếp vào chữ trên trang để sửa, mọi thay đổi tự động lưu!</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="reset-data-btn" class="px-3 py-1.5 rounded-xl bg-white/70 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-700 font-bold transition-colors">Khôi phục mặc định</button>
+                <button id="export-html-btn" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Lưu thành file HTML</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
+
+        <!-- ==================== MỤC 1: GIỚI THIỆU ==================== -->
+        <section id="tab-intro" class="tab-panel active space-y-5">
+            <!-- Hero Banner toàn chiều rộng -->
+            <div class="hero-banner intro-hero w-full lg:w-[68%] lg:max-w-[960px] lg:mr-auto rounded-[2rem] p-5 sm:p-7 lg:p-8 text-white relative overflow-hidden">
+                <div class="card-dots absolute inset-y-0 right-0 w-1/2 opacity-25 pointer-events-none"></div>
+                <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-red-500/25 blur-3xl"></div>
+                <div class="pointer-events-none absolute -bottom-24 left-1/3 w-64 h-64 rounded-full bg-amber-500/20 blur-3xl"></div>
+
+                <div class="relative grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] items-center gap-7 lg:gap-8">
+                    <div class="space-y-5 lg:py-4">
+                        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/70 border border-red-500/50 text-red-300 text-[11px] font-bold uppercase tracking-[0.16em]">
+                            <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                            DIGITAL PORTFOLIO
+                        </span>
+                        <h1 id="hero-name" class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white">Mai Văn Mạnh</h1>
+                        <div class="rounded-2xl border-l-4 border-red-600 bg-slate-950/70 backdrop-blur-md px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 max-w-2xl">
+                            <div class="space-y-1">
+                                <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-red-300">NGÀNH HỌC</div>
+                                <div class="text-sm font-semibold text-white">Quản lý thông tin</div>
+                            </div>
+                            <span class="self-center text-amber-300/80 font-mono">/</span>
+                            <div class="space-y-1">
+                                <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-red-300">TRƯỜNG HỌC</div>
+                                <div class="text-sm font-semibold text-white">Khoa học Xã hội và Nhân văn</div>
+                            </div>
+                        </div>
+                        <p class="max-w-2xl text-sm sm:text-base text-slate-200 leading-relaxed">
+                            Chào bạn, mình là Mạnh. Đây là không gian <span class="font-semibold text-red-300">Digital Portfolio</span> ghi lại từng bài tập và sản phẩm mình đã thực hiện trong học phần <span class="font-semibold text-red-300">Nhập môn Công nghệ số và Ứng dụng Trí tuệ Nhân tạo</span>. Mình gói ghém tất cả vào đây như một cuốn sổ tay nhỏ để nhìn lại quá trình tiến bộ của bản thân, đồng thời chia sẻ những gì đã làm được với thầy cô và mọi người.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-3 pt-1">
+                            <button data-goto="projects" class="px-5 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors shadow-lg shadow-red-950/40">
+                                Khám phá dự án <span aria-hidden="true">→</span>
+                            </button>
+                            <a href="#about-section" class="px-5 py-3 rounded-xl bg-slate-950/70 hover:bg-slate-900 text-white text-sm font-bold border border-red-400/50 transition-colors">
+                                Tìm hiểu về tôi
+                            </a>
+                        </div>
+                    </div>
+                    <div class="relative mx-auto w-full max-w-xs lg:max-w-sm">
+                        <div class="absolute inset-3 translate-x-4 translate-y-4 rounded-full border-2 border-red-600/80"></div>
+                        <div class="absolute inset-3 -translate-x-3 -translate-y-3 rounded-full border border-red-300/55"></div>
+                        <div class="relative rounded-full border border-amber-300/30 bg-slate-950/60 p-3 shadow-2xl shadow-red-950/40">
+                            <img
+                                id="hero-avatar"
+                                src="https://placehold.co/240x240/2563eb/ffffff?text=Avatar"
+                                onerror="this.src='https://placehold.co/240x240/2563eb/ffffff?text=Avatar'"
+                                alt="Ảnh đại diện"
+                                class="w-full aspect-square rounded-full object-cover"
+                            >
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section id="about-section" class="space-y-4 scroll-mt-24">
+                <header class="space-y-1">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white">Giới thiệu bản thân</h2>
+                </header>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+                    <article class="bento-card spotlight-card rounded-3xl p-6 sm:p-7 space-y-5">
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-red-500/15 text-amber-300 flex items-center justify-center">
+                                    <i data-lucide="user-round" class="w-5 h-5"></i>
+                                </div>
+                                <h3 id="intro-heading" class="text-xs font-mono font-bold uppercase tracking-wider text-amber-300">GIỚI THIỆU BẢN THÂN</h3>
+                            </div>
+                            <p id="intro-bio-text" class="text-sm text-slate-200 leading-relaxed">Xin chào! Mình là Mai Văn Mạnh, hiện đang là sinh viên ngành Quản lý thông tin tại Trường Đại học Khoa học Xã hội và Nhân văn – ĐHQGHN. Với mình, học tập không chỉ nằm trong sách vở mà còn là quá trình quan sát và kết nối với thế giới xung quanh. Ngoài giờ học, mình là người yêu thích vận động, thích tự tay vào bếp nấu những món ăn ngon và thường dành thời gian tìm hiểu, cập nhật các vấn đề về chính trị – xã hội để mở rộng góc nhìn.</p>
+                        </div>
+                        <div class="space-y-3">
+                            <h4 id="interests-heading" class="text-xs font-mono font-bold uppercase tracking-wider text-amber-300">SỞ THÍCH VÀ QUAN TÂM</h4>
+                            <div id="interests-tags" class="flex flex-wrap gap-2"></div>
+                        </div>
+                    </article>
+
+                    <article class="bento-card spotlight-card rounded-3xl p-6 sm:p-7 space-y-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-400/10 text-amber-300 flex items-center justify-center">
+                                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-amber-300">HỌC VẤN</h3>
+                        </div>
+                        <dl class="divide-y divide-white/10">
+                            <div class="grid grid-cols-[7rem_1fr] gap-3 py-3">
+                                <dt class="text-xs text-slate-400">Họ và tên</dt>
+                                <dd id="education-name" class="text-sm font-semibold text-white">Mai Văn Mạnh</dd>
+                            </div>
+                            <div class="grid grid-cols-[7rem_1fr] gap-3 py-3">
+                                <dt class="text-xs text-slate-400">Trường học</dt>
+                                <dd id="education-school" class="text-sm font-semibold text-white">ĐH Khoa học Xã hội và Nhân văn</dd>
+                            </div>
+                            <div class="grid grid-cols-[7rem_1fr] gap-3 py-3">
+                                <dt class="text-xs text-slate-400">MSSV</dt>
+                                <dd id="education-mssv" class="text-sm font-semibold text-white">25031497</dd>
+                            </div>
+                            <div class="grid grid-cols-[7rem_1fr] gap-3 py-3">
+                                <dt class="text-xs text-slate-400">Ngành học</dt>
+                                <dd id="education-major" class="text-sm font-semibold text-white">Quản lý thông tin</dd>
+                            </div>
+                            <div class="grid grid-cols-[7rem_1fr] gap-3 py-3">
+                                <dt class="text-xs text-slate-400">Khoa</dt>
+                                <dd id="education-faculty" class="text-sm font-semibold text-white">Quản trị thông tin</dd>
+                            </div>
+                            <div class="grid grid-cols-[7rem_1fr] gap-3 py-3">
+                                <dt class="text-xs text-slate-400">Mã lớp</dt>
+                                <dd id="education-class" class="text-sm font-semibold text-white">VNU1001 QHX13</dd>
+                            </div>
+                        </dl>
+                    </article>
+                </div>
+            </section>
+
+            <div class="bento-card spotlight-card rounded-2xl px-6 py-5 flex items-center gap-4">
+                <div class="w-11 h-11 rounded-xl bg-amber-400/10 text-amber-300 flex items-center justify-center shrink-0">
+                    <i data-lucide="quote" class="w-5 h-5"></i>
+                </div>
+                <p id="intro-motto" class="text-base sm:text-lg font-semibold text-white leading-relaxed">“Học để hiểu đúng, làm để đi xa, và sống cân bằng mỗi ngày.”</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <article class="bento-card spotlight-card rounded-2xl p-5 space-y-2">
+                    <div class="text-xs font-mono font-bold text-amber-300">THẾ MẠNH 01</div>
+                    <h3 id="strength-title-1" class="font-bold text-white">Suy luận</h3>
+                    <p id="strength-description-1" class="text-sm text-slate-300 leading-relaxed">Khi gặp một vấn đề hay bài tập khó, mình hay ngồi phân tích từ đầu đến cuối xem chỗ nào hợp lý, chỗ nào còn thiếu sót rồi mới tìm cách giải quyết.</p>
+                </article>
+                <article class="bento-card spotlight-card rounded-2xl p-5 space-y-2">
+                    <div class="text-xs font-mono font-bold text-amber-300">THẾ MẠNH 02</div>
+                    <h3 id="strength-title-2" class="font-bold text-white">Học hỏi</h3>
+                    <p id="strength-description-2" class="text-sm text-slate-300 leading-relaxed">Mình không ngại những cái mới. Gặp công cụ hay phần mềm chưa từng dùng bao giờ, mình thường tự tìm hiểu, làm thử và rút kinh nghiệm dần qua từng bài tập.</p>
+                </article>
+                <article class="bento-card spotlight-card rounded-2xl p-5 space-y-2">
+                    <div class="text-xs font-mono font-bold text-amber-300">THẾ MẠNH 03</div>
+                    <h3 id="strength-title-3" class="font-bold text-white">Kỷ luật</h3>
+                    <p id="strength-description-3" class="text-sm text-slate-300 leading-relaxed">Mình luôn cố gắng bám sát kế hoạch đã đặt ra, chủ động sắp xếp thời gian để hoàn thành bài vở đúng hạn chứ không để nước đến chân mới nhảy.</p>
+                </article>
+            </div>
+
+            <section class="space-y-4">
+                <header class="space-y-1">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white">Mục tiêu học tập và định hướng phát triển</h2>
+                </header>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <article class="bento-card spotlight-card objective-primary rounded-3xl p-6 space-y-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-mono font-bold text-red-200">MỤC TIÊU 01</span>
+                            <span id="objective-badge-1" class="px-2.5 py-1 rounded-full bg-red-500/20 text-xs font-bold text-amber-200">KỸ NĂNG</span>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 id="objective-title-1" class="text-lg font-extrabold text-white">MỞ RỘNG HÀNH TRANG KỸ NĂNG</h3>
+                            <p id="objective-description-1" class="text-sm text-slate-200 leading-relaxed">Chủ động làm quen và rèn thêm những kỹ năng thực tế ngoài sách vở — từ việc dùng thành thạo công cụ số, AI cho đến kỹ năng giao tiếp và phối hợp nhóm để tự tin hơn khi bước vào môi trường làm việc.</p>
+                        </div>
+                    </article>
+                    <article class="bento-card spotlight-card rounded-3xl p-6 space-y-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-mono font-bold text-amber-300">MỤC TIÊU 02</span>
+                            <span id="objective-badge-2" class="px-2.5 py-1 rounded-full bg-amber-400/10 text-xs font-bold text-amber-200">NGOẠI NGỮ</span>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 id="objective-title-2" class="text-lg font-extrabold text-white">CHINH PHỤC CHỨNG CHỈ NGOẠI NGỮ</h3>
+                            <p id="objective-description-2" class="text-sm text-slate-300 leading-relaxed">Duy trì thói quen ôn luyện mỗi ngày để sớm có chứng chỉ ngoại ngữ ngay từ khi còn đi học. Đây sẽ là "chìa khóa" giúp mình đọc tài liệu chuyên ngành mượt hơn và mở rộng nhiều cơ hội nghề nghiệp.</p>
+                        </div>
+                    </article>
+                    <article class="bento-card spotlight-card rounded-3xl p-6 space-y-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-mono font-bold text-amber-300">MỤC TIÊU 03</span>
+                            <span id="objective-badge-3" class="px-2.5 py-1 rounded-full bg-amber-400/10 text-xs font-bold text-amber-200">ĐỊNH HƯỚNG</span>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 id="objective-title-3" class="text-lg font-extrabold text-white">GẮN BÓ VỚI NGHỀ MÌNH CHỌN</h3>
+                            <p id="objective-description-3" class="text-sm text-slate-300 leading-relaxed">Góp nhặt trải nghiệm qua từng bài tập, dự án nhỏ và kỳ thực tập sắp tới để hiểu rõ thế mạnh bản thân, hướng đến một công việc đúng chuyên môn và thực sự mang lại hứng thú sau khi ra trường.</p>
+                        </div>
+                    </article>
+                    <article class="bento-card spotlight-card rounded-3xl p-6 space-y-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-mono font-bold text-amber-300">MỤC TIÊU 04</span>
+                            <span id="objective-badge-4" class="px-2.5 py-1 rounded-full bg-amber-400/10 text-xs font-bold text-amber-200">HỌC TẬP</span>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 id="objective-title-4" class="text-lg font-extrabold text-white">CÁN ĐÍCH VỚI TẤM BẰNG GIỎI</h3>
+                            <p id="objective-description-4" class="text-sm text-slate-300 leading-relaxed">Giữ nhịp học tập ổn định và tinh thần tự giác qua từng kỳ, làm chỉn chu từ bài tập nhỏ đến đồ án lớn để hoàn thành 4 năm đại học một cách trọn vẹn nhất với tấm bằng Giỏi.</p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="space-y-4">
+                <header class="space-y-1">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white">Mục đích xây dựng Digital Portfolio</h2>
+                </header>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <article class="bento-card spotlight-card rounded-3xl p-6 space-y-3">
+                        <h3 id="purpose-title-1" class="font-extrabold text-white">Thể hiện năng lực cá nhân</h3>
+                        <p id="purpose-description-1" class="text-sm text-slate-300 leading-relaxed">Ghi lại hành trình học tập và những kỹ năng thực tế mình đã tích lũy được thông qua học phần Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo.</p>
+                    </article>
+                    <article class="bento-card spotlight-card rounded-3xl p-6 space-y-3">
+                        <h3 id="purpose-title-2" class="font-extrabold text-white">Lưu trữ sản phẩm bài bản</h3>
+                        <p id="purpose-description-2" class="text-sm text-slate-300 leading-relaxed">Hệ thống hóa toàn bộ bài tập, dự án và sản phẩm học tập vào một không gian trực tuyến gọn gàng, dễ dàng tra cứu và chia sẻ khi cần.</p>
+                    </article>
+                    <article class="bento-card spotlight-card rounded-3xl p-6 space-y-3">
+                        <h3 id="purpose-title-3" class="font-extrabold text-white">Nhìn lại và phát triển</h3>
+                        <p id="purpose-description-3" class="text-sm text-slate-300 leading-relaxed">Là nơi để tự đánh giá bản thân sau từng chặng đường, nhận ra điểm mạnh cần phát huy và những thiếu sót cần cải thiện để chuẩn bị hành trang vững chắc trước khi ra trường.</p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Thanh chuyển trang cuối mục Giới thiệu -->
+            <div class="bento-card rounded-2xl p-4 sm:px-6 flex items-center justify-between gap-4">
+                <div class="section-step-label text-xs text-slate-500 dark:text-slate-400 font-mono">01 / 03 • Giới thiệu</div>
+                <button data-goto="projects" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors shadow-sm">
+                    <span>Tiếp theo: Dự án (6 bài tập)</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== MỤC 2: DỰ ÁN (6 BÀI TẬP) ==================== -->
+        <section id="tab-projects" class="tab-panel space-y-5">
+            <div class="bento-card rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div class="space-y-1.5">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+                        <i data-lucide="layers" class="w-3.5 h-3.5"></i> Trang Dự án
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                        6 Bài tập thực hành
+                    </h2>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 max-w-2xl">
+                        Nhấn vào từng thẻ để xem mục tiêu bài tập, tóm tắt quá trình thực hiện và đường dẫn sản phẩm cuối cùng.
+                    </p>
+                </div>
+                <div class="text-xs font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3.5 py-2 rounded-xl border border-slate-200/70 dark:border-slate-700/60 self-start sm:self-auto">
+                    6 / 6 bài tập
+                </div>
+            </div>
+
+            <!-- Lưới 6 thẻ bài tập kiểu tạp chí -->
+            <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+            <!-- Thanh chuyển trang cuối mục Dự án -->
+            <div class="bento-card rounded-2xl p-4 sm:px-6 flex flex-wrap items-center justify-between gap-3">
+                <button data-goto="intro" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Trước: Giới thiệu</span>
+                </button>
+                <div class="section-step-label text-xs text-slate-500 dark:text-slate-400 font-mono hidden sm:block">02 / 03 • Dự án</div>
+                <button data-goto="summary" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors shadow-sm">
+                    <span>Tiếp theo: Tổng kết</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== MỤC 3: TỔNG KẾT ==================== -->
+        <section id="tab-summary" class="tab-panel space-y-5">
+            <div class="hero-banner rounded-3xl p-7 sm:p-9 text-white relative overflow-hidden">
+                <div class="card-dots absolute inset-y-0 right-0 w-1/3 opacity-20 pointer-events-none"></div>
+                <div class="relative space-y-2 max-w-3xl">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-sky-300 uppercase tracking-wider">
+                        <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i> Trang Tổng kết
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Nhìn lại hành trình xây dựng Portfolio</h2>
+                    <p id="summary-intro" class="text-sm sm:text-base text-slate-200/90 leading-relaxed pt-1"></p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+                <!-- Trải nghiệm & cảm nhận cá nhân -->
+                <div class="bento-card spotlight-card rounded-3xl p-6 sm:p-7 space-y-4">
+                    <div class="w-11 h-11 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-extrabold text-lg text-slate-900 dark:text-white">Trải nghiệm & Cảm nhận</h3>
+                    <p id="summary-experience" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+                </div>
+
+                <!-- Kiến thức & kỹ năng quan trọng -->
+                <div class="bento-card spotlight-card rounded-3xl p-6 sm:p-7 space-y-4">
+                    <div class="w-11 h-11 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                        <i data-lucide="cpu" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-extrabold text-lg text-slate-900 dark:text-white">Kiến thức & Kỹ năng nổi bật</h3>
+                    <ul id="summary-skills" class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300"></ul>
+                </div>
+
+                <!-- Điểm tâm đắc & thách thức -->
+                <div class="bento-card spotlight-card rounded-3xl p-6 sm:p-7 space-y-4">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="flag" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-extrabold text-lg text-slate-900 dark:text-white">Điểm tâm đắc & Thách thức</h3>
+                    <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <div class="p-3.5 rounded-2xl bg-emerald-500/5 border border-emerald-500/20">
+                            <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1">Tâm đắc nhất</div>
+                            <p id="summary-highlight"></p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-amber-500/5 border border-amber-500/20">
+                            <div class="text-xs font-bold text-amber-700 dark:text-amber-400 mb-1">Thách thức gặp phải</div>
+                            <p id="summary-challenge"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ô điểm nhấn Phương châm & Bước tiếp theo -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="bento-card spotlight-card rounded-3xl p-6 flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="quote" class="w-5 h-5"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="text-xs font-mono font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Phương châm học tập</div>
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-200 leading-relaxed">“Tổ chức thông tin rõ ràng giúp tư duy mạch lạc hơn mỗi ngày.”</p>
+                    </div>
+                </div>
+                <div class="bento-card spotlight-card rounded-3xl p-6 flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-2xl bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="rocket" class="w-5 h-5"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="text-xs font-mono font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Định hướng sắp tới</div>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Tiếp tục cập nhật thêm các dự án mới, hoàn thiện sản phẩm đa phương tiện và rèn luyện kỹ năng khai thác dữ liệu.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thanh chuyển trang cuối mục Tổng kết -->
+            <div class="bento-card rounded-2xl p-4 sm:px-6 flex flex-wrap items-center justify-between gap-3">
+                <button data-goto="projects" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Trước: Dự án</span>
+                </button>
+                <div class="section-step-label text-xs text-slate-500 dark:text-slate-400 font-mono hidden sm:block">03 / 03 • Tổng kết</div>
+                <button data-goto="intro" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-opacity">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>Về trang Giới thiệu</span>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Chân trang ngắn gọn -->
+    <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 text-center sm:flex sm:items-center sm:justify-between text-xs text-slate-500 dark:text-slate-400 gap-2">
+        <p><span id="footer-name">Mai Văn Mạnh</span><br><span id="footer-major">Quản lý thông tin · Mã lớp VNU1001 QHX13</span></p>
+        <p id="footer-copyright">© 2026 Digital Portfolio — Mai Văn Mạnh.</p>
+    </footer>
+
+    <!-- ==================== MODAL 2 CỘT XEM CHI TIẾT BÀI TẬP ==================== -->
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+        <div class="bento-card w-full max-w-4xl rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-700 max-h-[90vh] flex flex-col">
+            <!-- Header Modal -->
+            <div id="modal-header" class="p-6 text-white bg-gradient-to-r from-blue-600 to-indigo-600 flex items-start justify-between gap-4 relative overflow-hidden">
+                <div class="card-dots absolute inset-y-0 right-0 w-1/2 opacity-25 pointer-events-none"></div>
+                <div class="relative space-y-1">
+                    <span id="modal-code" class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-mono font-semibold"></span>
+                    <h3 id="modal-title" class="text-xl sm:text-2xl font-extrabold leading-snug"></h3>
+                </div>
+                <button id="close-modal-btn" aria-label="Đóng" class="relative w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Nội dung Modal 2 cột -->
+            <div class="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-6">
+                <!-- Cột trái: Mục tiêu & Sản phẩm -->
+                <div class="md:col-span-5 space-y-5">
+                    <div class="p-4 rounded-2xl bg-blue-500/5 border border-blue-500/20 space-y-2">
+                        <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
+                            <i data-lucide="target" class="w-3.5 h-3.5"></i> Mục tiêu bài tập
+                        </h4>
+                        <p id="modal-goal" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 space-y-3">
+                        <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                            <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> Sản phẩm cuối cùng
+                        </h4>
+                        <p id="modal-artifact-note" class="text-xs text-slate-500 dark:text-slate-400"></p>
+                        <a id="modal-artifact-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors">
+                            <span>Mở sản phẩm đính kèm</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Tóm tắt quá trình thực hiện -->
+                <div class="md:col-span-7 space-y-3">
+                    <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                        <i data-lucide="list-checks" class="w-3.5 h-3.5"></i> Tóm tắt quá trình thực hiện
+                    </h4>
+                    <ol id="modal-steps" class="space-y-3 text-sm text-slate-700 dark:text-slate-200"></ol>
+                </div>
+            </div>
+
+            <!-- Thanh chuyển bài Trước / Sau trong Modal -->
+            <div class="px-6 py-4 border-t border-slate-200/80 dark:border-slate-700/70 flex items-center justify-between gap-3 bg-slate-50/80 dark:bg-slate-900/60">
+                <button id="modal-prev-btn" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 inline-flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span>Bài trước</span>
+                </button>
+                <span id="modal-counter" class="text-xs font-mono text-slate-500 dark:text-slate-400">01 / 06</span>
+                <button id="modal-next-btn" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 inline-flex items-center gap-1.5 transition-colors">
+                    <span>Bài sau</span>
+                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thông báo Toast (thay cho alert) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+        Đã lưu các chỉnh sửa của bạn!
+    </div>
+
+    <script>
+        // =========================================================================
+        // 👉 CHỈNH SỬA TOÀN BỘ THÔNG TIN CÁ NHÂN & LINK SẢN PHẨM CỦA BẠN TẠI ĐÂY
+        // =========================================================================
+        const portfolioData = {
+            name: "Mai Văn Mạnh",
+            avatar: "https://placehold.co/240x240/2563eb/ffffff?text=Avatar",
+            interests: [
+                "Thể thao",
+                "Nấu ăn",
+                "Chính trị – Xã hội",
+                "Kinh doanh"
+            ],
+            projects: [
+                {
+                    code: "Bài tập 1 • Bài 1",
+                    title: "Máy tính và các thiết bị ngoại vi",
+                    icon: "folder-tree",
+                    gradient: "from-blue-600 to-cyan-600",
+                    summary: "Xây dựng cấu trúc thư mục khoa học và quy tắc đặt tên tệp tin thống nhất trên máy tính cá nhân.",
+                    goal: "Tổ chức lại toàn bộ tệp tin học tập gọn gàng, dễ tìm kiếm và giảm nhầm lẫn phiên bản khi làm việc.",
+                    steps: [
+                        "Phân loại thư mục theo cấp độ: Năm học → Học kỳ → Môn học → Tài liệu / Bài tập / Nộp bài.",
+                        "Áp dụng quy tắc đặt tên thống nhất: [Môn]_[NộiDung]_[Ngày]_[PhiênBản].",
+                        "Chụp ảnh minh họa cây thư mục thực tế và viết mô tả ngắn lý do thiết kế."
+                    ],
+                    artifactNote: "Đính kèm file PDF hoặc ảnh chụp cây thư mục của bạn.",
+                    artifactUrl: "https://example.com"
+                },
+                {
+                    code: "Bài tập 2 • Bài 2",
+                    title: "Khai thác dữ liệu và thông tin",
+                    icon: "search",
+                    gradient: "from-indigo-600 to-blue-600",
+                    summary: "Thực hành sử dụng các toán tử tìm kiếm nâng cao để tra cứu nguồn tài liệu học thuật đáng tin cậy.",
+                    goal: "Tìm nhanh đúng tài liệu cần thiết và biết cách đánh giá độ tin cậy của nguồn thông tin trên Internet.",
+                    steps: [
+                        "Xác định từ khóa chính và kết hợp các toán tử: site:, filetype:, \"cụm từ chính xác\", dấu trừ (-).",
+                        "So sánh kết quả giữa tìm kiếm thông thường và tìm kiếm nâng cao kèm ảnh chụp minh họa.",
+                        "Rút ra nhận xét về nguồn uy tín, tác giả và năm xuất bản của tài liệu."
+                    ],
+                    artifactNote: "Đính kèm báo cáo PDF hoặc Google Docs kết quả tìm kiếm.",
+                    artifactUrl: "https://example.com"
+                },
+                {
+                    code: "Bài tập 2 • Bài 3",
+                    title: "Tổng quan về trí tuệ nhân tạo",
+                    icon: "bot",
+                    gradient: "from-violet-600 to-indigo-600",
+                    summary: "Thử nghiệm viết và cải tiến câu lệnh (Prompt) với công cụ AI tạo sinh cho nhiệm vụ học tập.",
+                    goal: "Hiểu cách đặt câu lệnh rõ vai trò, bối cảnh và định dạng để AI trả lời sát nhu cầu hơn.",
+                    steps: [
+                        "Viết prompt ban đầu ngắn gọn và ghi lại kết quả phản hồi của AI.",
+                        "Cải tiến prompt bằng cách bổ sung vai trò, đối tượng đọc, yêu cầu cấu trúc và giới hạn độ dài.",
+                        "So sánh hai kết quả và giải thích nguyên nhân có sự khác biệt."
+                    ],
+                    artifactNote: "Đính kèm bảng so sánh prompt ban đầu và prompt cải tiến.",
+                    artifactUrl: "https://example.com"
+                },
+                {
+                    code: "Bài tập 3 • Bài 4",
+                    title: "Giao tiếp và hợp tác trong môi trường số",
+                    icon: "users",
+                    gradient: "from-sky-600 to-blue-700",
+                    summary: "Lập kế hoạch, phân công công việc và theo dõi tiến độ nhóm bằng công cụ quản lý dự án trực tuyến.",
+                    goal: "Phối hợp nhóm rõ ràng, minh bạch hạn nộp và trao đổi hiệu quả trên môi trường số.",
+                    steps: [
+                        "Tạo bảng công việc chung (Notion / Trello / Google Sheets) chia theo cột Việc cần làm – Đang làm – Hoàn thành.",
+                        "Gắn người phụ trách, hạn hoàn thành và ghi chú tài liệu dùng chung cho từng đầu việc.",
+                        "Chụp màn hình quá trình theo dõi tiến độ và tổng hợp kinh nghiệm làm việc nhóm."
+                    ],
+                    artifactNote: "Đính kèm ảnh chụp bảng công việc nhóm hoặc link Notion/Trello.",
+                    artifactUrl: "https://example.com"
+                },
+                {
+                    code: "Bài tập 2 • Bài 5",
+                    title: "Sáng tạo nội dung số",
+                    icon: "palette",
+                    gradient: "from-fuchsia-600 to-indigo-600",
+                    summary: "Thiết kế sản phẩm truyền thông / infographic hoặc video ngắn truyền tải kiến thức học tập trực quan.",
+                    goal: "Chuyển hóa nội dung văn bản khô khan thành sản phẩm đa phương tiện dễ đọc, dễ nhớ.",
+                    steps: [
+                        "Lên dàn ý nội dung ngắn gọn và chọn định dạng phù hợp (Infographic / Slide / Video).",
+                        "Thiết kế bằng Canva hoặc công cụ chỉnh sửa, kết hợp hỗ trợ ý tưởng từ AI.",
+                        "Kiểm tra lại bố cục, độ tương phản chữ và xuất file chất lượng cao."
+                    ],
+                    artifactNote: "Đính kèm link xem Infographic, Slide hoặc Video sản phẩm.",
+                    artifactUrl: "https://example.com"
+                },
+                {
+                    code: "Bài tập 4 • Bài 6",
+                    title: "An toàn và liêm chính học thuật trong môi trường số",
+                    icon: "shield-check",
+                    gradient: "from-emerald-600 to-teal-600",
+                    summary: "Xây dựng bộ nguyên tắc cá nhân khi sử dụng AI và trích dẫn nguồn đúng chuẩn trong học tập.",
+                    goal: "Nâng cao ý thức bảo vệ dữ liệu cá nhân, tôn trọng bản quyền và giữ liêm chính học thuật.",
+                    steps: [
+                        "Đề xuất bộ 5–7 nguyên tắc cá nhân về sử dụng AI có trách nhiệm.",
+                        "Phân tích mối liên hệ giữa nguyên tắc cá nhân và quy định liêm chính học thuật của nhà trường.",
+                        "Ghi chú cách kiểm chứng thông tin và trích dẫn nguồn rõ ràng trước khi nộp bài."
+                    ],
+                    artifactNote: "Đính kèm tài liệu bộ nguyên tắc đạo đức AI cá nhân (PDF/Docs).",
+                    artifactUrl: "https://example.com"
+                }
+            ],
+            summary: {
+                intro: "Quá trình xây dựng Digital Portfolio giúp mình nhìn lại toàn bộ các bài tập đã làm và hệ thống hóa lại những kỹ năng số quan trọng nhất trong học kỳ.",
+                experience: "Ban đầu mình khá lúng túng khi phải gom tất cả bài tập vào một trang web gọn gàng, nhưng càng làm càng thấy việc tự tổ chức sản phẩm cá nhân giúp mình hiểu rõ hơn những gì đã học.",
+                skills: [
+                    "Quản lý và đặt tên thư mục, tệp tin khoa học trên máy tính.",
+                    "Tìm kiếm nâng cao bằng toán tử và kiểm chứng nguồn thông tin.",
+                    "Viết prompt rõ ràng và ứng dụng AI hợp lý trong học tập.",
+                    "Phối hợp làm việc nhóm qua công cụ quản lý dự án trực tuyến.",
+                    "Thiết kế sản phẩm nội dung số và giữ liêm chính học thuật."
+                ],
+                highlight: "Hoàn thành được một trang web cá nhân sạch sẽ, dễ xem trên cả máy tính lẫn điện thoại để lưu trữ trọn bộ 6 bài tập.",
+                challenge: "Khó khăn lớn nhất là sắp xếp bố cục cho cân đối, dễ đọc và chọn lọc phần mô tả ngắn gọn nhưng vẫn đủ ý cho từng bài tập."
+            }
+        };
+        // =========================================================================
+
+        // Đổ dữ liệu Giới thiệu
+        document.getElementById('hero-name').textContent = portfolioData.name;
+        document.getElementById('hero-avatar').src = portfolioData.avatar;
+
+        const interestsEl = document.getElementById('interests-tags');
+        portfolioData.interests.forEach(item => {
+            const tag = document.createElement('span');
+            tag.className = "px-3 py-1.5 rounded-xl bg-red-500/10 border border-amber-300/20 text-xs font-semibold text-amber-100";
+            tag.textContent = item;
+            interestsEl.appendChild(tag);
+        });
+
+        // Đổ dữ liệu 6 thẻ Dự án
+        const projectsGrid = document.getElementById('projects-grid');
+        portfolioData.projects.forEach((project, idx) => {
+            const card = document.createElement('article');
+            card.className = "bento-card spotlight-card rounded-3xl overflow-hidden flex flex-col hover:-translate-y-1.5 hover:border-blue-500/50 transition-all duration-300 group";
+            const bigNum = String(idx + 1).padStart(2, '0');
+            card.innerHTML = `
+                <div class="h-40 bg-gradient-to-br ${project.gradient} p-5 flex flex-col justify-between text-white relative overflow-hidden">
+                    <div class="card-dots absolute inset-y-0 right-0 w-1/2 opacity-45 pointer-events-none"></div>
+                    <div class="absolute -bottom-10 -right-10 w-32 h-32 rounded-full border-2 border-white/25 pointer-events-none transition-transform duration-500 group-hover:scale-110"></div>
+                    <span class="absolute -bottom-3 right-4 font-extrabold text-7xl text-white/15 leading-none select-none pointer-events-none font-mono">${bigNum}</span>
+
+                    <span class="relative self-start px-3 py-1 rounded-full bg-white/15 border border-white/20 backdrop-blur-sm text-[11px] font-mono font-semibold">${project.code}</span>
+                    <div class="relative flex items-center justify-between">
+                        <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20">
+                            <i data-lucide="${project.icon}" class="w-6 h-6 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <div class="space-y-2">
+                        <h3 class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">${project.title}</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${project.summary}</p>
+                    </div>
+                    <button class="open-modal-btn w-full py-2.5 rounded-xl bg-slate-900 dark:bg-white/10 hover:bg-blue-600 dark:hover:bg-blue-600 text-white text-xs font-bold inline-flex items-center justify-center gap-2 transition-all">
+                        <span>Xem chi tiết & sản phẩm</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `;
+            card.querySelector('.open-modal-btn').addEventListener('click', () => openModal(idx));
+            projectsGrid.appendChild(card);
+        });
+
+        // Đổ dữ liệu Tổng kết
+        document.getElementById('summary-intro').textContent = portfolioData.summary.intro;
+        document.getElementById('summary-experience').textContent = portfolioData.summary.experience;
+        document.getElementById('summary-highlight').textContent = portfolioData.summary.highlight;
+        document.getElementById('summary-challenge').textContent = portfolioData.summary.challenge;
+
+        const summarySkillsEl = document.getElementById('summary-skills');
+        portfolioData.summary.skills.forEach(skill => {
+            const li = document.createElement('li');
+            li.className = "flex items-start gap-2.5";
+            li.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5"></i><span>${skill}</span>`;
+            summarySkillsEl.appendChild(li);
+        });
+
+        // Điều hướng tab với Sliding Pill & hướng trượt ngang
+        const tabOrder = ['intro', 'projects', 'summary'];
+        let currentTab = 'intro';
+        const progressBar = document.getElementById('page-progress-bar');
+        const pageCounter = document.getElementById('page-counter');
+        const slidingPill = document.getElementById('sliding-pill');
+
+        function updateSlidingPill(tabName) {
+            const activeBtn = document.querySelector(`.nav-tab[data-tab="${tabName}"]`);
+            if (!activeBtn || !slidingPill) return;
+            slidingPill.style.width = `${activeBtn.offsetWidth}px`;
+            slidingPill.style.transform = `translateX(${activeBtn.offsetLeft - 4}px)`;
+        }
+
+        function activateTab(tabName) {
+            const prevIdx = tabOrder.indexOf(currentTab);
+            const nextIdx = tabOrder.indexOf(tabName);
+            if (nextIdx === -1) return;
+
+            const isGoingBack = nextIdx < prevIdx;
+            currentTab = tabName;
+
+            // Cập nhật thanh tiến độ & số trang
+            progressBar.style.width = `${((nextIdx + 1) / tabOrder.length) * 100}%`;
+            pageCounter.textContent = `0${nextIdx + 1} / 0${tabOrder.length}`;
+
+            // Cập nhật panel đang hiển thị
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.remove('active', 'slide-from-left');
+            });
+            const targetPanel = document.getElementById(`tab-${tabName}`);
+            if (targetPanel) {
+                targetPanel.classList.add('active');
+                if (isGoingBack) targetPanel.classList.add('slide-from-left');
+            }
+
+            // Cập nhật nút trên thanh điều hướng
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                btn.classList.toggle('is-active', isActive);
+                btn.classList.toggle('font-bold', isActive);
+                btn.classList.toggle('text-slate-900', isActive);
+                btn.classList.toggle('dark:text-white', isActive);
+                btn.classList.toggle('font-semibold', !isActive);
+                btn.classList.toggle('text-slate-500', !isActive);
+                btn.classList.toggle('dark:text-slate-400', !isActive);
+            });
+
+            updateSlidingPill(tabName);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+            btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+        });
+        document.querySelectorAll('[data-goto]').forEach(btn => {
+            btn.addEventListener('click', () => activateTab(btn.dataset.goto));
+        });
+        window.addEventListener('resize', () => updateSlidingPill(currentTab));
+
+        // Modal 2 cột xem chi tiết bài tập
+        const modal = document.getElementById('project-modal');
+        let currentProjectIdx = 0;
+
+        function openModal(idx) {
+            currentProjectIdx = idx;
+            const project = portfolioData.projects[idx];
+            document.getElementById('modal-header').className = `p-6 text-white bg-gradient-to-r ${project.gradient} flex items-start justify-between gap-4 relative overflow-hidden`;
+            document.getElementById('modal-code').textContent = project.code;
+            document.getElementById('modal-title').textContent = project.title;
+            document.getElementById('modal-goal').textContent = project.goal;
+            document.getElementById('modal-artifact-note').textContent = project.artifactNote;
+            document.getElementById('modal-artifact-link').href = project.artifactUrl;
+            document.getElementById('modal-counter').textContent = `0${idx + 1} / 0${portfolioData.projects.length}`;
+
+            const stepsEl = document.getElementById('modal-steps');
+            stepsEl.innerHTML = '';
+            project.steps.forEach((step, i) => {
+                const li = document.createElement('li');
+                li.className = "flex items-start gap-3 p-3 rounded-2xl bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60";
+                li.innerHTML = `<span class="w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-mono font-bold flex items-center justify-center shrink-0">${i + 1}</span><span class="leading-relaxed">${step}</span>`;
+                stepsEl.appendChild(li);
+            });
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+        modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+        document.getElementById('modal-prev-btn').addEventListener('click', () => {
+            const nextIdx = (currentProjectIdx - 1 + portfolioData.projects.length) % portfolioData.projects.length;
+            openModal(nextIdx);
+        });
+        document.getElementById('modal-next-btn').addEventListener('click', () => {
+            const nextIdx = (currentProjectIdx + 1) % portfolioData.projects.length;
+            openModal(nextIdx);
+        });
+
+        // Phím tắt mũi tên ← / → và Escape
+        document.addEventListener('keydown', e => {
+            const isModalOpen = !modal.classList.contains('hidden');
+            if (isModalOpen) {
+                if (e.key === 'Escape') closeModal();
+                if (e.key === 'ArrowLeft') document.getElementById('modal-prev-btn').click();
+                if (e.key === 'ArrowRight') document.getElementById('modal-next-btn').click();
+                return;
+            }
+            const idx = tabOrder.indexOf(currentTab);
+            if (e.key === 'ArrowRight' && idx < tabOrder.length - 1) activateTab(tabOrder[idx + 1]);
+            if (e.key === 'ArrowLeft' && idx > 0) activateTab(tabOrder[idx - 1]);
+        });
+
+        // Chế độ Sáng / Tối
+        const themeToggle = document.getElementById('theme-toggle');
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+
+        const toast = document.getElementById('toast');
+
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const supportsParallax = window.matchMedia('(pointer: fine)').matches;
+
+        // Hiệu ứng Spotlight bám theo chuột và parallax nền
+        document.addEventListener('mousemove', e => {
+            if (!prefersReducedMotion.matches && supportsParallax) {
+                const offsetX = ((e.clientX / window.innerWidth) - 0.5) * -24;
+                const offsetY = ((e.clientY / window.innerHeight) - 0.5) * -24;
+                document.documentElement.style.setProperty('--parallax-x', `${offsetX}px`);
+                document.documentElement.style.setProperty('--parallax-y', `${offsetY}px`);
+            }
+
+            const card = e.target.closest('.spotlight-card');
+            if (!card) return;
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+
+        // Tàn lửa nhẹ, giới hạn số hạt và độ phân giải canvas để giảm tải GPU.
+        const emberCanvas = document.getElementById('embers-canvas');
+        const emberContext = emberCanvas.getContext('2d');
+        if (!prefersReducedMotion.matches && emberContext) {
+            const emberCount = 40;
+            const embers = [];
+            let canvasWidth = 0;
+            let canvasHeight = 0;
+            let lastFrameTime = 0;
+            const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+
+            function resizeEmberCanvas() {
+                canvasWidth = window.innerWidth;
+                canvasHeight = window.innerHeight;
+                emberCanvas.width = Math.round(canvasWidth * pixelRatio);
+                emberCanvas.height = Math.round(canvasHeight * pixelRatio);
+                emberContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+                embers.length = 0;
+                for (let i = 0; i < emberCount; i++) {
+                    embers.push({
+                        x: Math.random() * canvasWidth,
+                        y: Math.random() * canvasHeight,
+                        radius: 0.7 + Math.random() * 1.1,
+                        speed: 0.012 + Math.random() * 0.023,
+                        drift: (Math.random() - 0.5) * 0.025,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            function drawEmbers(timestamp) {
+                if (document.hidden) return;
+                const delta = Math.min(timestamp - lastFrameTime, 50);
+                lastFrameTime = timestamp;
+                emberContext.clearRect(0, 0, canvasWidth, canvasHeight);
+
+                embers.forEach(ember => {
+                    ember.y -= ember.speed * delta;
+                    ember.x += ember.drift * delta;
+                    ember.phase += delta * 0.002;
+                    if (ember.y < -ember.radius) {
+                        ember.y = canvasHeight + ember.radius;
+                        ember.x = Math.random() * canvasWidth;
+                    }
+                    if (ember.x < -2) ember.x = canvasWidth + 2;
+                    if (ember.x > canvasWidth + 2) ember.x = -2;
+
+                    emberContext.globalAlpha = 0.2 + (Math.sin(ember.phase) + 1) * 0.2;
+                    emberContext.fillStyle = ember.phase % 2 < 1 ? '#f4c430' : '#ff7138';
+                    emberContext.beginPath();
+                    emberContext.arc(ember.x, ember.y, ember.radius, 0, Math.PI * 2);
+                    emberContext.fill();
+                });
+
+                emberContext.globalAlpha = 1;
+                requestAnimationFrame(drawEmbers);
+            }
+
+            resizeEmberCanvas();
+            window.addEventListener('resize', resizeEmberCanvas, { passive: true });
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    lastFrameTime = performance.now();
+                    requestAnimationFrame(drawEmbers);
+                }
+            });
+            requestAnimationFrame(drawEmbers);
+        }
+
+        // Hiệu ứng lướt đến đâu hiện đến đó (Scroll Reveal) bằng IntersectionObserver
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+
+        function triggerReveal(scopeEl) {
+            if (!scopeEl) return;
+            const items = scopeEl.querySelectorAll('.bento-card, .hero-banner');
+            items.forEach((el, idx) => {
+                el.classList.add('reveal-item');
+                el.classList.remove('is-visible');
+                el.style.transitionDelay = `${Math.min(idx * 70, 420)}ms`;
+                revealObserver.unobserve(el);
+                revealObserver.observe(el);
+            });
+        }
+
+        // Gắn lại reveal mỗi khi chuyển trang
+        const originalActivateTab = activateTab;
+        activateTab = function(tabName) {
+            originalActivateTab(tabName);
+            const targetPanel = document.getElementById(`tab-${tabName}`);
+            requestAnimationFrame(() => triggerReveal(targetPanel));
+        };
+
+        // Khởi chạy
+        lucide.createIcons();
+        requestAnimationFrame(() => {
+            updateSlidingPill('intro');
+            triggerReveal(document.getElementById('tab-intro'));
+        });
+
+        // =========================================================================
+        // CHẾ ĐỘ CHỈNH SỬA TRỰC TIẾP (không cần biết code) + LƯU localStorage
+        // =========================================================================
+        const STORAGE_KEY = 'digital_portfolio_custom_v1';
+        let isEditMode = false;
+
+        const editableIds = [
+            'hero-name',
+            'intro-heading', 'intro-bio-text', 'interests-heading',
+            'education-name', 'education-school', 'education-mssv', 'education-major', 'education-faculty', 'education-class',
+            'intro-motto',
+            'strength-title-1', 'strength-description-1',
+            'strength-title-2', 'strength-description-2',
+            'strength-title-3', 'strength-description-3',
+            'objective-badge-1', 'objective-title-1', 'objective-description-1',
+            'objective-badge-2', 'objective-title-2', 'objective-description-2',
+            'objective-badge-3', 'objective-title-3', 'objective-description-3',
+            'objective-badge-4', 'objective-title-4', 'objective-description-4',
+            'purpose-title-1', 'purpose-description-1',
+            'purpose-title-2', 'purpose-description-2',
+            'purpose-title-3', 'purpose-description-3',
+            'footer-name', 'footer-major', 'footer-copyright',
+            'summary-intro', 'summary-experience', 'summary-highlight', 'summary-challenge'
+        ];
+
+        function showToastMessage(msg) {
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            setTimeout(() => toast.classList.add('opacity-0', 'translate-y-2'), 2400);
+        }
+
+        function saveEditableContent() {
+            const saved = {};
+            editableIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) saved[id] = el.innerText;
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        }
+
+        function loadSavedContent() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            try {
+                const saved = JSON.parse(raw);
+                if (saved['education-school'] === 'ĐH Khoa học Xã hội và Nhân văn (USSH)') {
+                    saved['education-school'] = 'ĐH Khoa học Xã hội và Nhân văn';
+                }
+                if (saved['education-class'] === '[Mã lớp của tôi]' || saved['education-class'] === 'VNU1001 13') {
+                    saved['education-class'] = 'VNU1001 QHX13';
+                }
+                if (
+                    saved['footer-major'] === 'Quản lý thông tin · Mã lớp [Mã lớp của tôi]' ||
+                    saved['footer-major'] === 'Quản lý thông tin · Mã lớp VNU1001 13'
+                ) {
+                    saved['footer-major'] = 'Quản lý thông tin · Mã lớp VNU1001 QHX13';
+                }
+                if (saved['strength-title-1'] === 'Kỷ luật & Bền bỉ') saved['strength-title-1'] = 'Suy luận';
+                if (saved['strength-description-1'] === 'Hình thành từ thói quen chơi thể thao, giúp mình giữ vững tiến độ học tập.') {
+                    saved['strength-description-1'] = 'Khi gặp một vấn đề hay bài tập khó, mình hay ngồi phân tích từ đầu đến cuối xem chỗ nào hợp lý, chỗ nào còn thiếu sót rồi mới tìm cách giải quyết.';
+                }
+                if (saved['strength-title-2'] === 'Cẩn thận & Kiên nhẫn') saved['strength-title-2'] = 'Học hỏi';
+                if (saved['strength-description-2'] === 'Tính cách rèn luyện được qua sở thích nấu ăn, rất phù hợp khi làm việc với dữ liệu và thông tin.') {
+                    saved['strength-description-2'] = 'Mình không ngại những cái mới. Gặp công cụ hay phần mềm chưa từng dùng bao giờ, mình thường tự tìm hiểu, làm thử và rút kinh nghiệm dần qua từng bài tập.';
+                }
+                if (saved['strength-title-3'] === 'Tư duy đa chiều') saved['strength-title-3'] = 'Kỷ luật';
+                if (saved['strength-description-3'] === 'Thói quen theo dõi tin tức chính trị – xã hội giúp mình nhìn nhận vấn đề từ nhiều góc độ.') {
+                    saved['strength-description-3'] = 'Mình luôn cố gắng bám sát kế hoạch đã đặt ra, chủ động sắp xếp thời gian để hoàn thành bài vở đúng hạn chứ không để nước đến chân mới nhảy.';
+                }
+                if (saved['objective-badge-1'] === 'TRỌNG TÂM') saved['objective-badge-1'] = 'KỸ NĂNG';
+                if (saved['objective-title-1'] === 'TỐT NGHIỆP ĐÚNG HẠN') {
+                    saved['objective-title-1'] = 'MỞ RỘNG HÀNH TRANG KỸ NĂNG';
+                }
+                if (saved['objective-description-1'] === 'Tập trung hoàn thành tốt các học phần theo đúng lộ trình, giữ vững tinh thần kỷ luật và chủ động trong việc học để ra trường đúng thời hạn với kết quả tốt nhất.') {
+                    saved['objective-description-1'] = 'Chủ động làm quen và rèn thêm những kỹ năng thực tế ngoài sách vở — từ việc dùng thành thạo công cụ số, AI cho đến kỹ năng giao tiếp và phối hợp nhóm để tự tin hơn khi bước vào môi trường làm việc.';
+                }
+                if (saved['objective-badge-2'] === 'KỸ NĂNG') saved['objective-badge-2'] = 'NGOẠI NGỮ';
+                if (saved['objective-title-2'] === 'NÂNG TẦM KỸ NĂNG CHUYÊN MÔN') {
+                    saved['objective-title-2'] = 'CHINH PHỤC CHỨNG CHỈ NGOẠI NGỮ';
+                }
+                if (saved['objective-description-2'] === 'Rèn luyện khả năng tìm kiếm, chọn lọc, phân tích và quản trị thông tin một cách bài bản; đồng thời trau dồi các kỹ năng mềm cần thiết như làm việc nhóm và giao tiếp hiệu quả.') {
+                    saved['objective-description-2'] = 'Duy trì thói quen ôn luyện mỗi ngày để sớm có chứng chỉ ngoại ngữ ngay từ khi còn đi học. Đây sẽ là "chìa khóa" giúp mình đọc tài liệu chuyên ngành mượt hơn và mở rộng nhiều cơ hội nghề nghiệp.';
+                }
+                if (saved['objective-title-3'] === 'LÀM CHỦ CÔNG NGHỆ & AI') {
+                    saved['objective-title-3'] = 'GẮN BÓ VỚI NGHỀ MÌNH CHỌN';
+                }
+                if (saved['objective-description-3'] === 'Chủ động tiếp cận các công cụ số và trí tuệ nhân tạo (AI) để tối ưu hóa hiệu suất học tập, nghiên cứu, từ đó tạo lợi thế cạnh tranh cho công việc trong tương lai.') {
+                    saved['objective-description-3'] = 'Góp nhặt trải nghiệm qua từng bài tập, dự án nhỏ và kỳ thực tập sắp tới để hiểu rõ thế mạnh bản thân, hướng đến một công việc đúng chuyên môn và thực sự mang lại hứng thú sau khi ra trường.';
+                }
+                if (saved['objective-badge-4'] === 'PHÁT TRIỂN') saved['objective-badge-4'] = 'HỌC TẬP';
+                if (saved['objective-title-4'] === 'CÂN BẰNG & HOÀN THIỆN BẢN THÂN') {
+                    saved['objective-title-4'] = 'CÁN ĐÍCH VỚI TẤM BẰNG GIỎI';
+                }
+                if (saved['objective-description-4'] === 'Duy trì lối sống năng động qua thể thao, giữ tinh thần cởi mở để học hỏi những góc nhìn mới từ các vấn đề xã hội và không ngừng phát triển tư duy phản biện.') {
+                    saved['objective-description-4'] = 'Giữ nhịp học tập ổn định và tinh thần tự giác qua từng kỳ, làm chỉn chu từ bài tập nhỏ đến đồ án lớn để hoàn thành 4 năm đại học một cách trọn vẹn nhất với tấm bằng Giỏi.';
+                }
+                Object.entries(saved).forEach(([id, text]) => {
+                    const el = document.getElementById(id);
+                    if (el && typeof text === 'string') el.innerText = text;
+                });
+            } catch (err) {
+                console.warn('Không đọc được dữ liệu đã lưu:', err);
+            }
+        }
+
+        const editModeBtn = document.getElementById('edit-mode-btn');
+        const editModeLabel = document.getElementById('edit-mode-label');
+        const editToolbar = document.getElementById('edit-toolbar');
+
+        editModeBtn.addEventListener('click', () => {
+            isEditMode = !isEditMode;
+            editModeLabel.textContent = isEditMode ? 'Xong' : 'Chỉnh sửa';
+            editToolbar.classList.toggle('hidden', !isEditMode);
+            editModeBtn.classList.toggle('bg-blue-600', isEditMode);
+            editModeBtn.classList.toggle('text-white', isEditMode);
+            editModeBtn.classList.toggle('bg-blue-600/10', !isEditMode);
+
+            editableIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.contentEditable = isEditMode ? 'true' : 'false';
+                el.classList.toggle('outline-dashed', isEditMode);
+                el.classList.toggle('outline-2', isEditMode);
+                el.classList.toggle('outline-amber-400', isEditMode);
+                el.classList.toggle('rounded-lg', isEditMode);
+                el.classList.toggle('px-1', isEditMode);
+            });
+
+            if (!isEditMode) {
+                saveEditableContent();
+                showToastMessage('Đã lưu các chỉnh sửa của bạn!');
+            }
+        });
+
+        editableIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', saveEditableContent);
+        });
+
+        document.getElementById('reset-data-btn').addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEY);
+            location.reload();
+        });
+
+        document.getElementById('export-html-btn').addEventListener('click', () => {
+            saveEditableContent();
+            const clone = document.documentElement.cloneNode(true);
+            clone.querySelector('#edit-toolbar')?.classList.add('hidden');
+            clone.querySelectorAll('[contenteditable="true"]').forEach(el => {
+                el.removeAttribute('contenteditable');
+                el.classList.remove('outline-dashed', 'outline-2', 'outline-amber-400');
+            });
+            const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToastMessage('Đã tải file index.html mới về máy!');
+        });
+
+        loadSavedContent();
+    </script>
+</body>
+</html>
